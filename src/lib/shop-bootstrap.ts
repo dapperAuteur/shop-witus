@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db/client";
+import { afterResponse } from "./after-response";
 import { notifyMerchantSignup } from "./ecosystem-events";
 
 function slugify(input: string): string {
@@ -41,6 +42,9 @@ export async function createShopForNewUser(userId: string, email: string): Promi
     .insert(schema.shopUserRoles)
     .values({ shopId: shop.id, userId, role: "owner" });
 
-  // Fire-and-forget ecosystem event (no-op until inbox creds are set).
-  void notifyMerchantSignup({ email, shopId: shop.id, shopSlug: slug });
+  // Ecosystem event (no-op until inbox creds are set). This runs inside Better Auth's
+  // user-create hook, so it goes through after(): a floating `void` promise here could be
+  // cut off by Vercel once the sign-in response is sent, and the signup would never reach
+  // the Inbox. notifyMerchantSignup never throws.
+  await afterResponse(() => notifyMerchantSignup({ email, shopId: shop.id, shopSlug: slug }));
 }
