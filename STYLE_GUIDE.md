@@ -57,8 +57,8 @@ Allowed `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `a11
 ### Never merge to `main` yourself
 End-of-branch contract: `branch → commit → push → stop`. Re-check `git branch --show-current` before **every** commit — mid-session fast-forwards mean local main may have moved.
 
-### Database migration before merge
-Any Drizzle migration must surface a `pnpm db:migrate:prod` reminder as a `plans/user-tasks/NN-run-migration-<slug>.md` entry — without it, the next prod deploy 500s on the missing column. The feature branch can't merge until that user-task is Done.
+### Database migrations run on merge
+`.github/workflows/migrate-production.yml` applies every new Drizzle migration on the push to `main` that adds it, and on demand from the Actions tab; `docs/01-operations.md` ("Production migrations") has the manual fallback. Vercel deploys the same push in parallel, so keep migrations additive (new tables, new nullable columns). Until the `NEON_DIRECT_URL` repository secret is set (user task 17), a migration still needs a `plans/user-tasks/NN-run-migration-<slug>.md` entry and the manual fallback right after the merge, or the next prod deploy 500s on the missing column.
 
 ### No `--force` to shared branches. No skipping hooks (`--no-verify`).
 

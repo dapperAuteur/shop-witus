@@ -78,7 +78,7 @@ Dev runs on **port 3030** (3000 is held by wanderlearn-app — BAM runs apps sid
 | `pnpm typecheck` | `next typegen && tsc --noEmit` |
 | `pnpm lint` | ESLint |
 | `pnpm db:generate` | Generate a Drizzle migration from schema |
-| `pnpm db:migrate` / `pnpm db:migrate:prod` | Apply migrations (local / prod-via-shell) |
+| `pnpm db:migrate` / `pnpm db:migrate:prod` | Apply migrations (local / prod; production runs on merge, see [docs/01-operations.md](./docs/01-operations.md)) |
 | `pnpm db:studio` | Drizzle Studio |
 
 ## Layout
